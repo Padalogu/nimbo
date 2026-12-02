@@ -19,7 +19,7 @@ El sistema se divide en dos componentes acoplados por archivos declarativos, CLI
    - Audita telemetría energética y térmica leyendo directamente `/sys/class/hwmon`, `/sys/class/powercap`, `/sys/class/drm` y `/proc`, resolviendo topología multi-GPU determinista por ruta PCI inmutable (`/dev/dri/by-path/pci-...-card` vía `nimbo gpu status|drm-env`) y respetando estrictamente `D3cold`.
 
 2. **`Nimbo` (Wayland Desktop Shell, Compositor & SDDM Greeter):**
-   - **Quickshell Modular (`dots/quickshell/` — `51` archivos QML):** interfaz reactiva Qt6/QML con descubrimiento XDG asíncrono de `.desktop` e iconos en `sh`+`awk` (`iconResolverProc`, `~55ms`, `0` Python) + `Quickshell.iconPath(..., true)` nativo en C++ (evitando `Quickshell.DesktopEntries` por *use-after-free* upstream en `quickshell-git 0.3.2` `desktopentry.cpp:540`), audio y Bluetooth reactivos vía `Quickshell.Services.Pipewire` y `Quickshell.Services.Bluetooth`, y desmontaje diferido (`unloadTimer` `320ms` y `retainedOverlays` `800ms`, `0` barridos `gc()`). Incluye barra/marco $G^1$ con contorno «Marea Viva» (`NimboBar.qml`, `NimboWaveVessel.qml`, `NimboScreenFrame.qml`), `9` subpaneles perezosos (`dots/quickshell/panels/*SubPanel.qml`), `9` pestañas maestras de ajustes (`dots/quickshell/settings/*SettingsTab.qml`), capa de `5` widgets de escritorio (`dots/quickshell/widgets/` + `DesktopWidgetsLayer.qml`), monitor independiente (`NimboMonitorApp.qml`), Exposé en vivo (`OverviewModal.qml`), estudio de capturas/grabación con OCR/QR y HUD privado (`ScreenshotModal.qml`, `RecordingControlOverlay.qml`) y bloqueo nativo `ext-session-lock-v1` (`LockScreenModal.qml`).
+   - **Quickshell Modular (`dots/quickshell/` — `64` archivos QML, incluidos `13` servicios `QtObject` en `dots/quickshell/services/`):** interfaz reactiva Qt6/QML con descubrimiento XDG asíncrono de `.desktop` e iconos en `sh`+`awk` (`iconResolverProc`, `~55ms`, `0` Python) + `Quickshell.iconPath(..., true)` nativo en C++ (evitando `Quickshell.DesktopEntries` por *use-after-free* upstream en `quickshell-git 0.3.2` `desktopentry.cpp:540`), audio y Bluetooth reactivos vía `Quickshell.Services.Pipewire` y `Quickshell.Services.Bluetooth`, y desmontaje diferido (`unloadTimer` `320ms` y `retainedOverlays` `800ms`, `0` barridos `gc()`). Incluye barra/marco $G^1$ con contorno «Marea Viva» (`NimboBar.qml`, `NimboWaveVessel.qml`, `NimboScreenFrame.qml`), `9` subpaneles perezosos (`dots/quickshell/panels/*SubPanel.qml`), `9` pestañas maestras de ajustes (`dots/quickshell/settings/*SettingsTab.qml`), capa de `5` widgets de escritorio (`dots/quickshell/widgets/` + `DesktopWidgetsLayer.qml`), monitor independiente (`NimboMonitorApp.qml`), Exposé en vivo (`OverviewModal.qml`), estudio de capturas/grabación con OCR/QR y HUD privado (`ScreenshotModal.qml`, `RecordingControlOverlay.qml`) y bloqueo nativo `ext-session-lock-v1` (`LockScreenModal.qml`).
    - **SDDM Greeter «Marea Viva» (`dots/sddm/nimbo/` — `4` archivos Qt6 QML puros):** pantalla de arranque Qt6 sin dependencias de Quickshell ni literales `#hex` en `Main.qml`/`NimboLogo.qml`/`NimboGreeterIcon.qml`, sincronizada automáticamente con el esquema, fondo y modo de color de Nimbo vía `nimbo greeter sync`.
    - **Hyprland 0.54+ Lua (`dots/hypr/`) y Unificación GTK/Qt/Neovim (`dots/gtk-qt/`, `dots/nvim/`):** configuración modular en Lua (`hyprland.lua`) con restauración automática del fondo en login (`nimbo wallpaper restore` en `execs.lua`), temas declarativos *Tinta Carmesí* para GTK 3.0, GTK 4.0 y Qt6ct, y recarga cromática dinámica en Neovim desde `$XDG_STATE_HOME/nimbo/matugen_colors.lua`.
 
@@ -41,7 +41,7 @@ nimbo/
 │   └── hm-module.nix          # Módulo Home Manager dinámico sobre manifests/packages.toml (EROFS-safe)
 ├── scripts/
 │   ├── smoke-clean-home.sh    # Smoke-test E2E en $HOME aislado y auditoría anti-rastros personales
-│   └── verify.sh              # Gate QA: cargo test, Qt6 qmllint (55 QML), guardias ES2019/#hex y completions
+│   └── verify.sh              # Gate QA: cargo test, Qt6 qmllint (68 QML), guardias ES2019/#hex y completions
 ├── src/
 │   ├── main.rs                # Enrutador CLI (nimbo, --json global, doctor --fix y subcomandos)
 │   ├── biometric.rs           # Ciclo 1:1 de paquetes, hardware y registro biométrico (fprintd/Howdy)
@@ -63,6 +63,7 @@ nimbo/
 │   └── wallpaper.rs           # Catálogo unificado, extractor PPM P6, esquemas curados y D-Bus waywallen Daemon1
 └── dots/
     ├── quickshell/            # Shell QML (shell.qml, NimboBar, NimboWaveVessel, NimboScreenFrame, NimboMonitorApp y modales)
+    │   ├── services/          # 13 servicios QtObject puros bajo fachada NimboTheme.qml
     │   ├── panels/            # 9 subpaneles modulares (*SubPanel.qml con required property)
     │   ├── settings/          # 9 pestañas modulares de ajustes (*SettingsTab.qml con carga perezosa)
     │   └── widgets/           # 5 widgets nativos de escritorio sobre DesktopWidgetFrame.qml
@@ -113,6 +114,9 @@ Nimbo soporta escenas interactivas y vídeos de **Steam Wallpaper Engine** (Work
 ### 4.1 Arch / CachyOS y Fedora (`bootstrap.sh`)
 
 ```bash
+git clone https://github.com/Padalogu/nimbo.git
+cd nimbo
+
 # En terminal TTY interactiva: compila nimbo y lanza el instalador TUI guiado (`nimbo install`)
 ./bootstrap.sh
 
@@ -155,7 +159,7 @@ El directorio `nix/` expone un Flake reproducible (`packages.<system>.nimbo`, `o
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
-    nimbo.url = "git+https://github.com/Padavertex/nimbo?dir=nix";
+    nimbo.url = "git+https://github.com/Padalogu/nimbo?dir=nix";
   };
 
   outputs = { nixpkgs, home-manager, nimbo, ... }: {
