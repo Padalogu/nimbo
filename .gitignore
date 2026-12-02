@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+*.swp
+.DS_Store
+.nimbo-state.json
+
+# Artefactos sincronizados dinámicamente en tiempo de ejecución
+dots/sddm/nimbo/wallpaper.jpg
+dots/sddm/nimbo/wallpaper.jpeg
+dots/sddm/nimbo/wallpaper.png
+dots/sddm/nimbo/wallpaper.webp
+*.tmp.*

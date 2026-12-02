@@ -1,0 +1,13 @@
+[package]
+name = "nimbo"
+version = "0.1.0"
+edition = "2024"
+description = "Motor de dotfiles, gestor de dependencias multi-distro y auditor térmico/energético para Hyprland + Quickshell"
+authors = ["padalogu"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

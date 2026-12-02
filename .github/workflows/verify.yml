@@ -1,0 +1,35 @@
+name: Verify Nimbo
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install Qt6 qmllint, Lua and Zsh
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qt6-declarative-dev-tools \
+            lua5.4 \
+            zsh
+
+      - name: Run QA verification gate
+        run: ./scripts/verify.sh
+
+      - name: Run clean isolated HOME smoke test
+        run: ./scripts/smoke-clean-home.sh
+
+      - name: Build release binary
+        run: cargo build --release

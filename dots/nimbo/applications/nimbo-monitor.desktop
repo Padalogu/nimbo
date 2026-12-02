@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Nimbo Monitor
+GenericName=Monitor del Sistema
+Comment=Monitor nativo de procesos, silicio, memoria, red y ventanas en Nimbo
+Exec=nimbo-monitor
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
+Keywords=monitor;procesos;cpu;ram;gpu;tareas;rendimiento;nimbo;
+StartupNotify=false

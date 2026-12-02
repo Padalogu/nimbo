@@ -1,0 +1,4 @@
+{
+  "accent": "{{colors.primary.default.hex}}",
+  "accent_soft": "{{colors.primary_container.default.hex}}"
+}

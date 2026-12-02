@@ -1,0 +1,82 @@
+#!/bin/sh
+set -eu
+
+PATH="${HOME:-/root}/.local/bin:/usr/local/bin:/usr/bin:${PATH:-/bin}"
+export PATH
+
+MODE="open"
+for arg in "$@"; do
+    case "$arg" in
+        --toggle|-t)
+            MODE="toggle"
+            ;;
+        --close|-c)
+            MODE="close"
+            ;;
+        --standalone|-s)
+            MODE="standalone"
+            ;;
+        --open|-o)
+            MODE="open"
+            ;;
+        --help|-h)
+            printf '%s\n' "Uso: nimbo-monitor [--open|--toggle|--close|--standalone]"
+            exit 0
+            ;;
+        *)
+            printf '%s\n' "Opción desconocida: $arg" >&2
+            exit 1
+            ;;
+    esac
+done
+
+if [ "$MODE" = "close" ]; then
+    if command -v qs >/dev/null 2>&1; then
+        qs -c nimbo ipc call nimbo closeMonitor >/dev/null 2>&1 || true
+    fi
+    exit 0
+fi
+
+if [ "$MODE" != "standalone" ] && command -v qs >/dev/null 2>&1; then
+    IPC_METHOD="openMonitor"
+    if [ "$MODE" = "toggle" ]; then
+        IPC_METHOD="toggleMonitor"
+    fi
+    if qs -c nimbo ipc call nimbo "$IPC_METHOD" >/dev/null 2>&1; then
+        exit 0
+    fi
+fi
+
+CONFIG_HOME="${XDG_CONFIG_HOME:-${HOME:-}/.config}"
+CONFIG_QML="${CONFIG_HOME}/quickshell/nimbo/monitor_standalone.qml"
+
+SELF_PATH="$0"
+if command -v readlink >/dev/null 2>&1; then
+    RESOLVED_PATH="$(readlink -f "$0" 2>/dev/null || printf '%s' "$0")"
+    if [ -n "$RESOLVED_PATH" ]; then
+        SELF_PATH="$RESOLVED_PATH"
+    fi
+fi
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "$SELF_PATH")" 2>/dev/null && pwd || dirname -- "$SELF_PATH")"
+REPO_QML="${SCRIPT_DIR}/../../quickshell/monitor_standalone.qml"
+
+STANDALONE_QML=""
+if [ -f "$CONFIG_QML" ]; then
+    STANDALONE_QML="$CONFIG_QML"
+elif [ -f "$REPO_QML" ]; then
+    STANDALONE_QML="$REPO_QML"
+elif [ -n "${NIMBO_ROOT:-}" ] && [ -f "${NIMBO_ROOT}/dots/quickshell/monitor_standalone.qml" ]; then
+    STANDALONE_QML="${NIMBO_ROOT}/dots/quickshell/monitor_standalone.qml"
+fi
+
+if [ -z "$STANDALONE_QML" ]; then
+    printf '%s\n' "No se encontró monitor_standalone.qml en ${CONFIG_QML} ni en ${REPO_QML}" >&2
+    exit 1
+fi
+
+if ! command -v quickshell >/dev/null 2>&1; then
+    printf '%s\n' "No se encontró 'quickshell' en PATH" >&2
+    exit 1
+fi
+
+exec quickshell -p "$STANDALONE_QML"

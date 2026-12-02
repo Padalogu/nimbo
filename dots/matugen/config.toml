@@ -1,0 +1,36 @@
+# =============================================================================
+# NIMBO · Configuración de Matugen (Generador de Tokens de Color EROFS-Safe)
+# Todas las salidas dinámicas se escriben exclusivamente en ~/.local/state/nimbo/
+# para preservar ~/.config y /nix/store libres de mutaciones en tiempo de ejecución.
+# =============================================================================
+
+[config]
+reload_apps = false
+
+[templates.nimbo_tokens]
+input_path = "~/.config/matugen/templates/nimbo-accent.json"
+output_path = "~/.local/state/nimbo/accent-override.json"
+
+[templates.nvim_colors]
+input_path = "~/.config/matugen/templates/matugen_colors.lua"
+output_path = "~/.local/state/nimbo/matugen_colors.lua"
+
+[templates.gtk_colors]
+input_path = "~/.config/matugen/templates/gtk-colors.css"
+output_path = "~/.local/state/nimbo/gtk-colors.css"
+
+[templates.kitty_colors]
+input_path = "~/.config/matugen/templates/kitty-colors.conf"
+output_path = "~/.local/state/nimbo/kitty-colors.conf"
+
+[templates.btop_theme]
+input_path = "~/.config/matugen/templates/btop-nimbo.theme"
+output_path = "~/.local/state/nimbo/btop-nimbo.theme"
+
+[templates.vesktop_theme]
+input_path = "~/.config/matugen/templates/vesktop-nimbo.theme.css"
+output_path = "~/.local/state/nimbo/vesktop-nimbo.theme.css"
+
+[templates.spicetify_theme]
+input_path = "~/.config/matugen/templates/spicetify-nimbo.ini"
+output_path = "~/.local/state/nimbo/spicetify-nimbo.ini"

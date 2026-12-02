@@ -1,0 +1,380 @@
+# Manifiesto declarativo de dependencias y módulos de nimbo
+# Soporta Arch/CachyOS (pacman + paru/yay), Fedora (dnf + copr) y NixOS (nixpkgs)
+
+[meta]
+project = "nimbo"
+version = "0.1.0"
+target_idle_watts_max = 8.0
+target_idle_cpu_percent_max = 0.5
+
+[modules.core]
+description = "Compositor Wayland Hyprland, portales XDG, capturas/OCR/QR, demonios de sesión y red"
+arch = [
+    "hyprland",
+    "hypridle",
+    "hyprpicker",
+    "hyprsunset",
+    "hyprpolkitagent",
+    "xdg-desktop-portal-hyprland",
+    "xdg-desktop-portal-gtk",
+    "wl-clipboard",
+    "cliphist",
+    "grim",
+    "slurp",
+    "swappy",
+    "imagemagick",
+    "tesseract",
+    "tesseract-data-spa",
+    "tesseract-data-eng",
+    "zbar",
+    "libnotify",
+    "gnome-keyring",
+    "trash-cli",
+    "power-profiles-daemon",
+    "iproute2",
+    "iw",
+    "nftables",
+    "iputils",
+    "curl",
+]
+aur = ["nbfc-linux", "gpu-screen-recorder"]
+fedora = [
+    "hyprland",
+    "hypridle",
+    "hyprpicker",
+    "hyprsunset",
+    "hyprpolkitagent",
+    "xdg-desktop-portal-hyprland",
+    "xdg-desktop-portal-gtk",
+    "wl-clipboard",
+    "cliphist",
+    "grim",
+    "slurp",
+    "swappy",
+    "ImageMagick",
+    "tesseract",
+    "tesseract-langpack-spa",
+    "tesseract-langpack-eng",
+    "zbar",
+    "libnotify",
+    "gnome-keyring",
+    "trash-cli",
+    "power-profiles-daemon",
+    "iproute2",
+    "iw",
+    "nftables",
+    "iputils",
+    "curl",
+]
+copr = ["solopasha/hyprland"]
+nix = [
+    "hyprland",
+    "hypridle",
+    "hyprpicker",
+    "hyprsunset",
+    "hyprpolkitagent",
+    "xdg-desktop-portal-hyprland",
+    "xdg-desktop-portal-gtk",
+    "wl-clipboard",
+    "cliphist",
+    "grim",
+    "slurp",
+    "swappy",
+    "imagemagick",
+    "tesseract",
+    "zbar",
+    "libnotify",
+    "gnome-keyring",
+    "trash-cli",
+    "power-profiles-daemon",
+    "iproute2",
+    "iw",
+    "nftables",
+    "iputils",
+    "curl",
+    "nbfc-linux",
+    "gpu-screen-recorder",
+]
+
+[modules.shell_ui]
+description = "Quickshell (Qt6/QML) Zero-Polling con PipeWire/PulseAudio, ALSA, D-Bus y motor Waywallen"
+arch = [
+    "qt6-base",
+    "qt6-declarative",
+    "qt6-wayland",
+    "qt6-svg",
+    "pipewire",
+    "wireplumber",
+    "libpulse",
+    "alsa-utils",
+    "networkmanager",
+    "bluez",
+    "bluez-utils",
+    "upower",
+    "brightnessctl",
+    "playerctl",
+    "sqlite",
+    "python-pillow",
+]
+aur = ["quickshell-git", "awww", "waywallen-bin"]
+# Nota Fedora: quickshell vía COPR errornointernet/quickshell; waywallen vía RPM upstream o cargo
+fedora = [
+    "qt6-qtbase",
+    "qt6-qtdeclarative",
+    "qt6-qtwayland",
+    "qt6-qtsvg",
+    "pipewire",
+    "wireplumber",
+    "pulseaudio-utils",
+    "alsa-utils",
+    "NetworkManager",
+    "bluez",
+    "upower",
+    "brightnessctl",
+    "playerctl",
+    "sqlite",
+    "python3-pillow",
+    "quickshell",
+    "awww",
+    "waywallen",
+]
+copr = ["solopasha/hyprland", "errornointernet/quickshell"]
+nix = [
+    "quickshell",
+    "awww",
+    "waywallen",
+    "qt6.qtbase",
+    "qt6.qtdeclarative",
+    "qt6.qtwayland",
+    "qt6.qtsvg",
+    "pipewire",
+    "wireplumber",
+    "libpulseaudio",
+    "alsa-utils",
+    "networkmanager",
+    "bluez",
+    "upower",
+    "brightnessctl",
+    "playerctl",
+    "sqlite",
+    "python3Packages.pillow",
+]
+
+[modules.theming]
+description = "Motor de colores dinámicos (Matugen) y temas estáticos unificados GTK3/4 + Qt5/6"
+arch = [
+    "matugen",
+    "adw-gtk-theme",
+    "nwg-look",
+    "qt5ct",
+    "qt6ct",
+    "kvantum",
+    "papirus-icon-theme",
+    "ttf-jetbrains-mono-nerd",
+    "inter-font",
+    "noto-fonts",
+    "noto-fonts-emoji",
+]
+aur = ["bibata-cursor-theme-bin", "ttf-manrope"]
+# Nota Fedora: matugen disponible desde el repositorio COPR solopasha/hyprland
+fedora = [
+    "matugen",
+    "adw-gtk3-theme",
+    "nwg-look",
+    "qt5ct",
+    "qt6ct",
+    "kvantum",
+    "papirus-icon-theme",
+    "jetbrains-mono-fonts-all",
+    "rsms-inter-fonts",
+    "google-noto-sans-fonts",
+    "google-noto-emoji-fonts",
+]
+copr = ["solopasha/hyprland"]
+nix = [
+    "matugen",
+    "adw-gtk3",
+    "nwg-look",
+    "libsForQt5.qt5ct",
+    "kdePackages.qt6ct",
+    "kdePackages.qtstyleplugin-kvantum",
+    "papirus-icon-theme",
+    "nerd-fonts.jetbrains-mono",
+    "inter",
+    "manrope",
+    "noto-fonts",
+    "noto-fonts-color-emoji",
+    "bibata-cursors",
+]
+
+[modules.cli_suite]
+description = "Entorno de terminal de alto rendimiento y herramientas de desarrollo"
+arch = [
+    "kitty",
+    "zsh",
+    "starship",
+    "tmux",
+    "neovim",
+    "yazi",
+    "fastfetch",
+    "ripgrep",
+    "fd",
+    "bat",
+    "eza",
+    "zoxide",
+    "fzf",
+    "jq",
+]
+aur = []
+fedora = [
+    "kitty",
+    "zsh",
+    "starship",
+    "tmux",
+    "neovim",
+    "yazi",
+    "fastfetch",
+    "ripgrep",
+    "fd-find",
+    "bat",
+    "eza",
+    "zoxide",
+    "fzf",
+    "jq",
+]
+copr = ["varlad/yazi"]
+nix = [
+    "kitty",
+    "zsh",
+    "starship",
+    "tmux",
+    "neovim",
+    "yazi",
+    "fastfetch",
+    "ripgrep",
+    "fd",
+    "bat",
+    "eza",
+    "zoxide",
+    "fzf",
+    "jq",
+]
+
+[modules.optional_cli]
+optional = true
+description = "Herramientas CLI opcionales (sustituidas nativamente por Nimbo Monitor)"
+arch = ["btop"]
+fedora = ["btop"]
+nix = ["btop"]
+
+[[links]]
+module = "hypr"
+source = "dots/hypr"
+target = "~/.config/hypr"
+
+[[links]]
+module = "quickshell"
+source = "dots/quickshell"
+target = "~/.config/quickshell/nimbo"
+
+[[links]]
+module = "matugen"
+source = "dots/matugen"
+target = "~/.config/matugen"
+
+[[links]]
+module = "kitty"
+source = "dots/kitty"
+target = "~/.config/kitty"
+
+[[links]]
+module = "nvim"
+source = "dots/nvim"
+target = "~/.config/nvim"
+
+[[links]]
+module = "yazi"
+source = "dots/yazi"
+target = "~/.config/yazi"
+
+[[links]]
+module = "starship"
+source = "dots/starship/starship.toml"
+target = "~/.config/starship.toml"
+
+[[links]]
+module = "zsh"
+source = "dots/zsh/.zshrc"
+target = "~/.zshrc"
+
+[[links]]
+module = "nimbo"
+source = "dots/nimbo/defaults.conf"
+target = "~/.config/nimbo/defaults.conf"
+
+[[links]]
+module = "nimbo-emojis"
+source = "dots/nimbo/emojis.txt"
+target = "~/.config/nimbo/emojis.txt"
+
+[[links]]
+module = "wallpapers"
+source = "dots/wallpapers"
+target = "~/.local/share/nimbo/wallpapers"
+
+# Enlaces por archivo individual para GTK3/4 y Qt6ct (preserva bookmarks, servers y qss de usuario)
+[[links]]
+module = "gtk3-settings"
+source = "dots/gtk-qt/gtk-3.0/settings.ini"
+target = "~/.config/gtk-3.0/settings.ini"
+
+[[links]]
+module = "gtk3-css"
+source = "dots/gtk-qt/gtk-3.0/gtk.css"
+target = "~/.config/gtk-3.0/gtk.css"
+
+[[links]]
+module = "gtk4-settings"
+source = "dots/gtk-qt/gtk-4.0/settings.ini"
+target = "~/.config/gtk-4.0/settings.ini"
+
+[[links]]
+module = "gtk4-css"
+source = "dots/gtk-qt/gtk-4.0/gtk.css"
+target = "~/.config/gtk-4.0/gtk.css"
+
+[[links]]
+module = "qt6ct-conf"
+source = "dots/gtk-qt/qt6ct/qt6ct.conf"
+target = "~/.config/qt6ct/qt6ct.conf"
+
+[[links]]
+module = "qt6ct-colors"
+source = "dots/gtk-qt/qt6ct/colors/nimbo-tinta.conf"
+target = "~/.config/qt6ct/colors/nimbo-tinta.conf"
+
+# Aplicaciones satélite estilizadas con Nimbo (btop, fastfetch)
+[[links]]
+module = "btop"
+source = "dots/btop/btop.conf"
+target = "~/.config/btop/btop.conf"
+
+[[links]]
+module = "fastfetch"
+source = "dots/fastfetch/config.jsonc"
+target = "~/.config/fastfetch/config.jsonc"
+
+[[links]]
+module = "fastfetch-logo"
+source = "dots/fastfetch/nimbo-emblem.png"
+target = "~/.config/fastfetch/nimbo-emblem.png"
+
+[[links]]
+module = "nimbo-monitor-bin"
+source = "dots/nimbo/scripts/nimbo-monitor"
+target = "~/.local/bin/nimbo-monitor"
+
+[[links]]
+module = "nimbo-monitor-desktop"
+source = "dots/nimbo/applications/nimbo-monitor.desktop"
+target = "~/.local/share/applications/nimbo-monitor.desktop"

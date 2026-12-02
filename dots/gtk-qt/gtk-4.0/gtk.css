@@ -1,0 +1,59 @@
+/* ============================================================================
+ * NIMBO · GTK 4.0 / libadwaita — Paleta Canónica Tinta Carmesí
+ * Base: #0E0E11 | Superficie: #151519 | Acento: #F52E3E | Texto: #F3F3F6
+ * Variables CSS autónomas que nunca fallan si ~/.local/state/nimbo/gtk-colors.css
+ * aún no ha sido generado en instalaciones limpias o enlaces de /nix/store.
+ * ============================================================================ */
+
+@define-color accent_color #F52E3E;
+@define-color accent_bg_color #F52E3E;
+@define-color accent_fg_color #FFFFFF;
+@define-color destructive_color #FF5A67;
+@define-color destructive_bg_color #C82333;
+@define-color destructive_fg_color #FFFFFF;
+@define-color success_color #3DD68C;
+@define-color warning_color #F5A623;
+@define-color error_color #FF5A67;
+
+@define-color window_bg_color #151519;
+@define-color window_fg_color #F3F3F6;
+@define-color view_bg_color #0E0E11;
+@define-color view_fg_color #F3F3F6;
+@define-color headerbar_bg_color #151519;
+@define-color headerbar_fg_color #F3F3F6;
+@define-color headerbar_border_color #2A2A34;
+@define-color headerbar_backdrop_color #151519;
+@define-color headerbar_shade_color rgba(0, 0, 0, 0.36);
+@define-color card_bg_color #1C1C22;
+@define-color card_fg_color #F3F3F6;
+@define-color card_shade_color rgba(0, 0, 0, 0.28);
+@define-color dialog_bg_color #1C1C22;
+@define-color dialog_fg_color #F3F3F6;
+@define-color popover_bg_color #24242C;
+@define-color popover_fg_color #F3F3F6;
+@define-color popover_shade_color rgba(0, 0, 0, 0.32);
+@define-color sidebar_bg_color #151519;
+@define-color sidebar_fg_color #F3F3F6;
+@define-color sidebar_backdrop_color #151519;
+@define-color sidebar_border_color #2A2A34;
+@define-color secondary_sidebar_bg_color #121216;
+@define-color secondary_sidebar_fg_color #A7AFB2;
+
+popover > contents {
+    background-color: @popover_bg_color;
+    color: @popover_fg_color;
+    border: 1px solid #2A2A34;
+    border-radius: 14px;
+}
+
+tooltip.background {
+    background-color: #24242C;
+    color: #F3F3F6;
+    border: 1px solid #2A2A34;
+    border-radius: 10px;
+}
+
+selection {
+    background-color: alpha(@accent_bg_color, 0.28);
+    color: #FFFFFF;
+}

@@ -1,0 +1,52 @@
+/* ============================================================================
+ * NIMBO · GTK 3.0 — Paleta Canónica Tinta Carmesí
+ * Base: #0E0E11 | Superficie: #151519 | Acento: #F52E3E | Texto: #F3F3F6
+ * Libre de @import frágiles hacia rutas mutables inexistentes.
+ * ============================================================================ */
+
+@define-color accent_color #F52E3E;
+@define-color accent_bg_color #F52E3E;
+@define-color accent_fg_color #FFFFFF;
+@define-color destructive_color #FF5A67;
+@define-color destructive_bg_color #C82333;
+@define-color destructive_fg_color #FFFFFF;
+
+@define-color window_bg_color #151519;
+@define-color window_fg_color #F3F3F6;
+@define-color view_bg_color #0E0E11;
+@define-color view_fg_color #F3F3F6;
+@define-color headerbar_bg_color #151519;
+@define-color headerbar_fg_color #F3F3F6;
+@define-color headerbar_border_color #2A2A34;
+@define-color headerbar_backdrop_color #151519;
+@define-color card_bg_color #1C1C22;
+@define-color card_fg_color #F3F3F6;
+@define-color dialog_bg_color #1C1C22;
+@define-color dialog_fg_color #F3F3F6;
+@define-color popover_bg_color #24242C;
+@define-color popover_fg_color #F3F3F6;
+@define-color sidebar_bg_color #151519;
+@define-color sidebar_fg_color #F3F3F6;
+@define-color sidebar_backdrop_color #151519;
+@define-color sidebar_border_color #2A2A34;
+
+@define-color theme_bg_color @window_bg_color;
+@define-color theme_fg_color @window_fg_color;
+@define-color theme_base_color @view_bg_color;
+@define-color theme_text_color @view_fg_color;
+@define-color theme_selected_bg_color #F52E3E;
+@define-color theme_selected_fg_color #FFFFFF;
+@define-color borders #2A2A34;
+
+tooltip,
+tooltip.background {
+    background-color: #24242C;
+    color: #F3F3F6;
+    border: 1px solid #2A2A34;
+    border-radius: 10px;
+}
+
+selection {
+    background-color: alpha(@accent_bg_color, 0.28);
+    color: #FFFFFF;
+}

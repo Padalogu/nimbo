@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2560 1600" width="2560" height="1600">
+  <!-- Tinta · Fondo abstracto de Nimbo (#14191F con curvas orgánicas #1A2128 y #20272E) -->
+  <rect width="2560" height="1600" fill="#14191F"/>
+  <path d="M1380,1600 C1420,1080 1840,560 2560,490 L2560,1600 Z" fill="#1B2229" opacity="0.88"/>
+  <path d="M1140,1600 C1220,960 1760,340 2560,260" fill="none" stroke="#28313A" stroke-width="3"/>
+  <circle cx="2320" cy="1180" r="640" fill="#20262A" opacity="0.65"/>
+  <circle cx="2320" cy="1180" r="640" fill="none" stroke="#303940" stroke-width="2"/>
+</svg>
