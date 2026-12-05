@@ -1,8 +1,27 @@
 # Nimbo
 
+[![Verify Nimbo](https://github.com/Padalogu/nimbo/actions/workflows/verify.yml/badge.svg)](https://github.com/Padalogu/nimbo/actions/workflows/verify.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-F52E3E.svg)](./LICENSE)
+![Rust 2024 · 0 Crates](https://img.shields.io/badge/Rust_2024-0_crates_externos-181C20.svg)
+![Distros](https://img.shields.io/badge/Distros-Arch_%7C_CachyOS_%7C_Fedora_%7C_NixOS-262D32.svg)
+
 Motor de aprovisionamiento multi-distribución, enlazado simbólico transaccional, motor cromático perceptual y auditoría térmica en Rust **libre de dependencias externas** (`nimbo`), junto con el entorno de escritorio Wayland **Nimbo** (Quickshell Qt6/QML modular de cero polling + Hyprland 0.54+ configurado en Lua).
 
 Consulte las especificaciones visuales, geométricas ($G^1$ WWDC25), modulares y cromáticas en [**DESIGN.md**](./DESIGN.md).
+
+## Inicio Rápido
+
+```bash
+# Arch / CachyOS / Fedora — compila nimbo y abre el instalador interactivo TUI
+git clone https://github.com/Padalogu/nimbo.git
+cd nimbo
+./bootstrap.sh
+
+# Previsualización segura sin modificar archivos ni instalar paquetes
+./bootstrap.sh --dry-run
+```
+
+En **NixOS / Home Manager**, importa el Flake directamente con `git+https://github.com/Padalogu/nimbo?dir=nix`. Detalles completos y opciones por distribución en la [Sección 4](#4-instalación-y-portabilidad-multi-distro).
 
 ---
 
@@ -260,3 +279,9 @@ quickshell ipc -c nimbo call nimbo <objetivo> [argumento]
 - **Arquitectura Cero-Polling y Estabilidad C++ de Quickshell:**
   - Audio impulsado por `Quickshell.Services.Pipewire` (`PwObjectTracker` restringido a `[Pipewire.defaultAudioSink, Pipewire.defaultAudioSource]`, eliminando `pactl | jq`) y descubrimiento XDG de `.desktop`/iconos mediante escáner asíncrono `sh`+`awk` (`iconResolverProc`, `~55ms`, `0` Python) + `Quickshell.iconPath(..., true)` C++ —evitando `Quickshell.DesktopEntries` (afectado por UAF C++ upstream en `desktopentry.cpp:540`), punteros `PwNode*`/`BluetoothDevice*` crudos en arrays JS y llamadas manuales a `gc()`, con descarga diferida de vistas mediante `unloadTimer` (`320ms`) y `retainedOverlays` (`800ms`)—.
   - Precisión dinámica del reloj (`SystemClock.Minutes` en reposo) y control reactivo de `waywallen` desde el socket nativo de eventos de Hyprland hacia D-Bus (`org.waywallen.waywallen.Daemon1` `Pause`/`Resume`/`Mute`/`Unmute`, `0` forks de `hyprctl` y `0` `waywallen-hyprctl-shim`).
+
+---
+
+## 8. Licencia
+
+Distribuido bajo licencia **MIT** — consulta [`LICENSE`](./LICENSE).
