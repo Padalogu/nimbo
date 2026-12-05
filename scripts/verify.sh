@@ -134,7 +134,7 @@ print(f"[verify]   -> {len(manifest.get('links', []))} entradas [[links]] verifi
 PY
 
 echo "[verify] 6/7 Verificando sintaxis de scripts shell y completions..."
-sh -n "${REPO_DIR}/bootstrap.sh"
+bash -n "${REPO_DIR}/bootstrap.sh"
 bash -n "${REPO_DIR}/scripts/verify.sh"
 if [[ -f "${REPO_DIR}/scripts/smoke-clean-home.sh" ]]; then
     bash -n "${REPO_DIR}/scripts/smoke-clean-home.sh"
