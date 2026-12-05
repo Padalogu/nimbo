@@ -68,6 +68,17 @@ confirm_action() {
     esac
 }
 
+run_priv() {
+    if [ "$(id -u)" -eq 0 ]; then
+        "$@"
+    elif command -v sudo >/dev/null 2>&1; then
+        sudo "$@"
+    else
+        echo "[nimbo] Error: se requiere root o 'sudo' para ejecutar: $*" >&2
+        return 1
+    fi
+}
+
 detect_distro() {
     if [ -f /etc/os-release ]; then
         # shellcheck disable=SC1091
@@ -105,7 +116,14 @@ ensure_rust_seed() {
     case "${DISTRO}" in
         arch)
             if confirm_action "¿Instalar semilla base (rust, base-devel, git) con pacman?"; then
-                sudo pacman -S --needed rust base-devel git
+                if ! compgen -G "/var/lib/pacman/sync/*.db" >/dev/null 2>&1; then
+                    run_priv pacman -Sy
+                fi
+                if [ "${ASSUME_YES}" -eq 1 ]; then
+                    run_priv pacman -S --needed --noconfirm rust base-devel git
+                else
+                    run_priv pacman -S --needed rust base-devel git
+                fi
             else
                 echo "[nimbo] Cancelado: cargo/rustc es requerido para compilar nimbo." >&2
                 exit 1
@@ -113,7 +131,11 @@ ensure_rust_seed() {
             ;;
         fedora)
             if confirm_action "¿Instalar semilla base (rust, cargo, gcc, git) con dnf?"; then
-                sudo dnf install rust cargo gcc git
+                if [ "${ASSUME_YES}" -eq 1 ]; then
+                    run_priv dnf install -y rust cargo gcc git
+                else
+                    run_priv dnf install rust cargo gcc git
+                fi
             else
                 echo "[nimbo] Cancelado: cargo/rustc es requerido para compilar nimbo." >&2
                 exit 1
@@ -137,9 +159,9 @@ sync_manifest_packages() {
     fi
 
     local raw_pkgs=""
-    if ! raw_pkgs="$("${NIMBO_BIN}" pkgs --raw 2>/dev/null)"; then
+    if ! raw_pkgs="$(NIMBO_ROOT="${REPO_DIR}" "${NIMBO_BIN}" pkgs --raw 2>/dev/null)"; then
         echo "[nimbo] Aviso: 'nimbo pkgs --raw' no disponible; mostrando plan declarativo:" >&2
-        "${NIMBO_BIN}" pkgs
+        NIMBO_ROOT="${REPO_DIR}" "${NIMBO_BIN}" pkgs
         return 0
     fi
 
@@ -174,11 +196,11 @@ sync_manifest_packages() {
 
             if [ "${#repo_pkgs[@]}" -gt 0 ]; then
                 echo "[nimbo] Paquetes oficiales Arch detectados (${#repo_pkgs[@]})."
-                if confirm_action "¿Sincronizar paquetes faltantes con 'sudo pacman -S --needed'?"; then
+                if confirm_action "¿Sincronizar paquetes faltantes con 'pacman -S --needed'?"; then
                     if [ "${ASSUME_YES}" -eq 1 ]; then
-                        sudo pacman -S --needed --noconfirm "${repo_pkgs[@]}"
+                        run_priv pacman -S --needed --noconfirm "${repo_pkgs[@]}"
                     else
-                        sudo pacman -S --needed "${repo_pkgs[@]}"
+                        run_priv pacman -S --needed "${repo_pkgs[@]}"
                     fi
                 fi
             fi
@@ -194,7 +216,11 @@ sync_manifest_packages() {
                 if [ -n "${aur_helper}" ]; then
                     echo "[nimbo] Paquetes AUR detectados: ${aur_pkgs[*]}"
                     if confirm_action "¿Sincronizar paquetes AUR faltantes con '${aur_helper} -S --needed'?"; then
-                        "${aur_helper}" -S --needed "${aur_pkgs[@]}"
+                        if [ "${ASSUME_YES}" -eq 1 ]; then
+                            "${aur_helper}" -S --needed --noconfirm "${aur_pkgs[@]}"
+                        else
+                            "${aur_helper}" -S --needed "${aur_pkgs[@]}"
+                        fi
                     fi
                 else
                     echo "[nimbo] Nota: instala un helper AUR (paru/yay) para: ${aur_pkgs[*]}"
@@ -203,12 +229,12 @@ sync_manifest_packages() {
             ;;
         fedora)
             echo "[nimbo] Paquetes Fedora detectados (${#pkgs[@]})."
-            echo "[nimbo] Nota COPR recomendados: solopasha/hyprland, errornointernet/quickshell, varlad/yazi"
-            if confirm_action "¿Sincronizar paquetes faltantes con 'sudo dnf install --skip-unavailable'?"; then
+            echo "[nimbo] Nota COPR recomendados: solopasha/hyprland, errornointernet/quickshell, varlad/yazi, atim/starship"
+            if confirm_action "¿Sincronizar paquetes faltantes con 'dnf install --skip-unavailable'?"; then
                 if [ "${ASSUME_YES}" -eq 1 ]; then
-                    sudo dnf install -y --skip-unavailable "${pkgs[@]}"
+                    run_priv dnf install -y --skip-unavailable "${pkgs[@]}"
                 else
-                    sudo dnf install --skip-unavailable "${pkgs[@]}"
+                    run_priv dnf install --skip-unavailable "${pkgs[@]}"
                 fi
             fi
             ;;
@@ -278,11 +304,15 @@ sync_manifest_packages
 # 4. Enlazado transaccional de configuraciones
 sync_symlinks
 
-# 4.5 Sembrado local de ~/.config/nimbo/nimbo.conf (archivo escribible, sin symlink al repo)
+# 4.5 Sembrado local de ~/.config/nimbo/nimbo.conf y directorios base (escribibles, sin symlink al repo)
 NIMBO_CFG_DIR="${XDG_CONFIG_HOME:-${HOME}/.config}/nimbo"
-if [ "${DRY_RUN}" -eq 0 ] && [ ! -e "${NIMBO_CFG_DIR}/nimbo.conf" ] && [ ! -L "${NIMBO_CFG_DIR}/nimbo.conf" ]; then
-    echo "[nimbo] Inicializando configuración local escribible en ${NIMBO_CFG_DIR}/nimbo.conf..."
-    NIMBO_ROOT="${REPO_DIR}" "${NIMBO_BIN}" refresh-config --no-backup --no-reload
+NIMBO_STATE_DIR="${XDG_STATE_HOME:-${HOME}/.local/state}/nimbo"
+if [ "${DRY_RUN}" -eq 0 ]; then
+    mkdir -p "${NIMBO_CFG_DIR}/plugins" "${NIMBO_STATE_DIR}"
+    if [ ! -e "${NIMBO_CFG_DIR}/nimbo.conf" ] && [ ! -L "${NIMBO_CFG_DIR}/nimbo.conf" ]; then
+        echo "[nimbo] Inicializando configuración local escribible en ${NIMBO_CFG_DIR}/nimbo.conf..."
+        NIMBO_ROOT="${REPO_DIR}" "${NIMBO_BIN}" refresh-config --no-backup --no-reload
+    fi
 fi
 
 # 5. Verificación final de estado y telemetría

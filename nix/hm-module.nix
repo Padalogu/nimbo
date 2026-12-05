@@ -134,7 +134,7 @@ in
       nimbo_conf="$nimbo_cfg_dir/nimbo.conf"
       nimbo_state_dir="${config.xdg.stateHome}/nimbo"
 
-      run mkdir -p "$nimbo_cfg_dir" "$nimbo_state_dir"
+      run mkdir -p "$nimbo_cfg_dir" "$nimbo_cfg_dir/plugins" "$nimbo_state_dir"
 
       if [ -L "$nimbo_conf" ]; then
         target_real="$(readlink -f "$nimbo_conf" 2>/dev/null || true)"

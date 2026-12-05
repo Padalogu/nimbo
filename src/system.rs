@@ -206,7 +206,7 @@ pub fn package_fallback_binary(pkg: &str) -> Option<&str> {
         "imagemagick" | "ImageMagick" => Some("magick"),
         "libnotify" => Some("notify-send"),
         "trash-cli" => Some("trash-put"),
-        "iproute2" => Some("ip"),
+        "iproute2" | "iproute" => Some("ip"),
         "iputils" => Some("ping"),
         "alsa-utils" => Some("amixer"),
         "libpulse" | "pulseaudio-utils" | "libpulseaudio" => Some("pactl"),
@@ -416,5 +416,16 @@ pub fn audit_manifest_packages(
         missing_native: missing_native_dedup,
         missing_aur: missing_aur_dedup,
         copr_repos: copr_dedup,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::package_fallback_binary;
+
+    #[test]
+    fn test_iproute_fallback_binary_supports_arch_fedora_and_nix() {
+        assert_eq!(package_fallback_binary("iproute2"), Some("ip"));
+        assert_eq!(package_fallback_binary("iproute"), Some("ip"));
     }
 }

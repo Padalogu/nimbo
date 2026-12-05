@@ -137,6 +137,7 @@ run_iso doctor --json | python3 -c "
 import json, sys
 d = json.load(sys.stdin)
 assert isinstance(d, dict) and bool(d.get('distro')), d
+assert d.get('issues_found') == [], f'Issues inesperados en clean HOME: {d.get(\"issues_found\")}'
 "
 
 run_iso unlink --json | python3 -c "

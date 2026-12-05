@@ -36,8 +36,9 @@ arch = [
     "nftables",
     "iputils",
     "curl",
+    "gpu-screen-recorder",
 ]
-aur = ["nbfc-linux", "gpu-screen-recorder"]
+aur = ["nbfc-linux"]
 fedora = [
     "hyprland",
     "hypridle",
@@ -60,7 +61,7 @@ fedora = [
     "gnome-keyring",
     "trash-cli",
     "power-profiles-daemon",
-    "iproute2",
+    "iproute",
     "iw",
     "nftables",
     "iputils",
@@ -115,8 +116,9 @@ arch = [
     "playerctl",
     "sqlite",
     "python-pillow",
+    "awww",
 ]
-aur = ["quickshell-git", "awww", "waywallen-bin"]
+aur = ["quickshell-git", "waywallen-bin"]
 # Nota Fedora: quickshell vía COPR errornointernet/quickshell; waywallen vía RPM upstream o cargo
 fedora = [
     "qt6-qtbase",
@@ -242,7 +244,7 @@ fedora = [
     "fzf",
     "jq",
 ]
-copr = ["varlad/yazi"]
+copr = ["varlad/yazi", "atim/starship"]
 nix = [
     "kitty",
     "zsh",

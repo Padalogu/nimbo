@@ -519,6 +519,15 @@ pub fn run_refresh_config_with_paths(
     let mut synced_apps_count = 0usize;
     let mut reloaded_shell = false;
 
+    if !dry_run {
+        if let Some(cfg_dir) = paths.user_conf.parent() {
+            let _ = fs::create_dir_all(cfg_dir.join("plugins"));
+        }
+        if let Some(state_dir) = paths.session_json.parent() {
+            let _ = fs::create_dir_all(state_dir);
+        }
+    }
+
     if !dry_run && (merge_res.changed || hypr_plan.changed) {
         let _lock = theme::acquire_config_lock(&theme::lock_path_for_target(&paths.user_conf))?;
         if create_backup && (paths.user_conf.exists() || hypr_user_lua_path.exists()) {
@@ -1835,6 +1844,7 @@ bar {
         assert!(dry.hypr_changed);
         assert!(dry.backup_id.is_none());
         assert!(!hypr_lua.exists());
+        assert!(!cfg_dir.join("plugins").exists());
         assert!(
             fs::symlink_metadata(&user_conf)
                 .unwrap()
@@ -1871,6 +1881,8 @@ bar {
         assert!(new_conf.contains("    theme = dark"));
         assert_eq!(fs::read_to_string(&store_conf).unwrap(), ro_content);
         assert!(fs::read_to_string(&hypr_lua).unwrap().contains(HYPR_USER_START));
+        assert!(cfg_dir.join("plugins").is_dir());
+        assert!(dir.join("state").is_dir());
 
         let _ = fs::remove_dir_all(&dir);
     }
