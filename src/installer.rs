@@ -1273,10 +1273,24 @@ impl TuiApp {
         let border = "─".repeat(width.saturating_sub(2));
         lines.push(format!("{c_accent}╭{border}╮{c_reset}"));
 
-        let header = format!(
-            "NIMBO · Instalador Interactivo ({})   [{}]",
-            preflight.sys.pretty_name, STEP_TITLES[self.step]
-        );
+        let step_badge = format!("[{}]", STEP_TITLES[self.step]);
+        let badge_len = step_badge.chars().count();
+        let left_budget = inner_w.saturating_sub(badge_len + 2);
+        let full_prefix = "NIMBO · Instalador Interactivo";
+        let compact_prefix = "NIMBO · Instalador";
+        let full_prefix_len = full_prefix.chars().count();
+        let compact_prefix_len = compact_prefix.chars().count();
+        let left = if left_budget >= full_prefix_len + 3 + 6 {
+            let distro = truncate_chars(&preflight.sys.pretty_name, left_budget - full_prefix_len - 3);
+            format!("{full_prefix} ({distro})")
+        } else if left_budget >= compact_prefix_len + 3 + 3 {
+            let distro = truncate_chars(&preflight.sys.pretty_name, left_budget - compact_prefix_len - 3);
+            format!("{compact_prefix} ({distro})")
+        } else {
+            truncate_chars(compact_prefix, left_budget)
+        };
+        let pad_mid = inner_w.saturating_sub(left.chars().count() + badge_len).max(2);
+        let header = format!("{left}{}{step_badge}", " ".repeat(pad_mid));
         lines.push(format!(
             "{c_accent}│{c_reset} {c_bold}{}{c_reset} {c_accent}│{c_reset}",
             pad_chars(&header, inner_w)
@@ -2793,6 +2807,40 @@ mod tests {
             app.handle_key(KeyEvent::DryRun, &preflight),
             Some(TuiExitAction::DryRun)
         );
+    }
+
+    #[test]
+    fn test_tui_header_preserves_step_title_with_long_distro_name() {
+        let repo_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+        let mut preflight = collect_preflight(&repo_root).expect("preflight ok");
+        let cli = parse_install_args(&["--skip-pkgs".into()]).unwrap();
+        let plan = build_default_plan(&preflight, &cli).expect("plan ok");
+        let mut app = TuiApp::new(&preflight, plan);
+
+        for distro in [
+            "Fedora Linux 41 (Workstation Edition)",
+            "Ubuntu 24.04.3 LTS",
+        ] {
+            preflight.sys.pretty_name = distro.to_string();
+            for (step, expected_badge) in [(1, "[2/6 Módulos]"), (5, "[6/6 Confirmación]")] {
+                app.step = step;
+                for cols in [64usize, 58usize] {
+                    let frame = app.render(&preflight, 22, cols, false);
+                    assert!(
+                        frame.contains(expected_badge),
+                        "Faltó {expected_badge} para distro '{distro}' con cols={cols}:\n{frame}"
+                    );
+                    let expected_width = cols.clamp(58, 120);
+                    for (idx, line) in frame.lines().enumerate() {
+                        assert_eq!(
+                            line.chars().count(),
+                            expected_width,
+                            "Ancho inesperado en línea {idx} con cols={cols}: {line}"
+                        );
+                    }
+                }
+            }
+        }
     }
 
     #[test]
